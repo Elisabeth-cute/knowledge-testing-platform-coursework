@@ -35,3 +35,8 @@ target/
 
 # Node.js
 node_modules/
+
+# Eclipse
+.project
+.buildpath
+.settings/
