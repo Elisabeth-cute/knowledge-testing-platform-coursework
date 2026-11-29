@@ -1985,3 +1985,16 @@ body {
 .history-answers {
     color: #b4c2cf;
 }
+
+.profile-empty-state {
+    background: #1b2935;
+    border: 1px solid #344654;
+}
+
+.profile-empty-state h3 {
+    color: #edf2f7;
+}
+
+.profile-empty-state p {
+    color: #b4c2cf;
+}
