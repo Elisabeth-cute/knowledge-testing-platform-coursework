@@ -97,18 +97,16 @@ class Attempt
             throw $exception;
         }
     }
-
-
     /**
      * Получает попытку конкретного пользователя.
      */
     public static function findForUser(
         int $attemptId,
         int $userId
-    ): ?array {
-        $pdo = Database::getConnection();
+        ): ?array {
+            $pdo = Database::getConnection();
 
-        $sql = '
+            $sql = '
             SELECT
                 a.id,
                 a.user_id,
@@ -124,7 +122,7 @@ class Attempt
                 CASE
                     WHEN t.time_limit_minutes IS NULL THEN NULL
                     ELSE GREATEST(
-                        t.time_limit_minutes * 60
+                        CAST(t.time_limit_minutes AS SIGNED) * 60
                         - TIMESTAMPDIFF(
                             SECOND,
                             a.started_at,
@@ -140,22 +138,21 @@ class Attempt
                 AND a.user_id = :user_id
         ';
 
-        $statement = $pdo->prepare($sql);
+            $statement = $pdo->prepare($sql);
 
-        $statement->execute([
-            'attempt_id' => $attemptId,
-            'user_id' => $userId,
-        ]);
+            $statement->execute([
+                'attempt_id' => $attemptId,
+                'user_id' => $userId,
+            ]);
 
-        $attempt = $statement->fetch();
+            $attempt = $statement->fetch();
 
-        if ($attempt === false) {
-            return null;
-        }
+            if ($attempt === false) {
+                return null;
+            }
 
-        return $attempt;
+            return $attempt;
     }
-
 
     /**
      * Получает сохранённые ответы пользователя.
