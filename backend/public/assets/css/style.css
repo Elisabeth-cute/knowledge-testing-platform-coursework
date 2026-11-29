@@ -1998,3 +1998,25 @@ body {
 .profile-empty-state p {
     color: #b4c2cf;
 }
+
+/* CENTERED ADMIN FORM */
+
+.admin-form-card {
+    width: 100%;
+    max-width: 820px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+
+/* PROFILE LINK IN HEADER */
+
+.profile-link {
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.profile-link:hover {
+    color: #9fc2e3;
+}

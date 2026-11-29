@@ -19,7 +19,7 @@ $escape = static function ($value): string {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Мои результаты — Knowly</title>
+    <title>Профиль — Knowly</title>
 
     <link rel="stylesheet" href="/assets/css/style.css">
 </head>
@@ -36,14 +36,17 @@ $escape = static function ($value): string {
 
         <nav class="navigation">
             <a href="/">Каталог</a>
-            <a href="/profile">Мои результаты</a>
         </nav>
 
         <div class="header-actions">
 
-            <span class="user-greeting">
+            <a
+                href="/profile"
+                class="user-greeting profile-link"
+                title="Открыть профиль"
+            >
                 <?= $escape($user['name'] ?? 'Пользователь') ?>
-            </span>
+            </a>
 
             <form action="/logout" method="POST" class="logout-form">
 
@@ -76,7 +79,7 @@ $escape = static function ($value): string {
 
             <span class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</span>
 
-            <h1>Мои результаты</h1>
+            <h1>Профиль</h1>
 
             <p>
                 Здесь собрана история пройденных тобой тестов.

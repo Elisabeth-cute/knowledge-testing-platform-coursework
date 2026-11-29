@@ -66,13 +66,13 @@ $questionWord = static function (int $count): string {
 
             <?php if ($isAuthenticated): ?>
 
-                <a href="/profile" class="login-link">
-                    Мои результаты
-                </a>
-
-                <span class="user-greeting">
+                <a
+                    href="/profile"
+                    class="user-greeting profile-link"
+                    title="Открыть профиль"
+                >
                     <?= $escape($user['name'] ?? 'Пользователь') ?>
-                </span>
+                </a>
 
                 <form action="/logout" method="POST" class="logout-form">
 
@@ -82,7 +82,10 @@ $questionWord = static function (int $count): string {
                         value="<?= $escape(\App\Core\Csrf::getToken()) ?>"
                     >
 
-                    <button type="submit" class="button button-small button-outline">
+                    <button
+                        type="submit"
+                        class="button button-small button-outline"
+                    >
                         Выйти
                     </button>
 
