@@ -10,7 +10,7 @@ $escape = static function ($value): string {
         (string) $value,
         ENT_QUOTES | ENT_SUBSTITUTE,
         'UTF-8'
-    );
+        );
 };
 
 $questionWord = static function (int $count): string {
@@ -65,6 +65,10 @@ $questionWord = static function (int $count): string {
         <div class="header-actions">
 
             <?php if ($isAuthenticated): ?>
+
+                <a href="/profile" class="login-link">
+                    Мои результаты
+                </a>
 
                 <span class="user-greeting">
                     <?= $escape($user['name'] ?? 'Пользователь') ?>

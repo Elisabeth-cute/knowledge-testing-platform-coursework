@@ -6,6 +6,7 @@ use App\Controllers\AuthController;
 use App\Controllers\HomeController;
 use App\Controllers\AdminController;
 use App\Controllers\TestController;
+use App\Controllers\ProfileController;
 
 $router->get('/', [HomeController::class, 'index']);
 
@@ -72,4 +73,9 @@ $router->post(
 $router->get(
     '/test/result',
     [TestController::class, 'showResult']
+    );
+
+$router->get(
+    '/profile',
+    [ProfileController::class, 'index']
     );

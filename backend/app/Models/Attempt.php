@@ -468,4 +468,37 @@ class Attempt
 
         return $result;
     }
+
+    /**
+     * Получает историю завершённых попыток пользователя.
+     */
+    public static function getHistoryForUser(int $userId): array
+    {
+        $pdo = Database::getConnection();
+
+        $sql = '
+            SELECT
+                a.id,
+                a.score,
+                a.correct_answers,
+                a.total_questions,
+                a.started_at,
+                a.completed_at,
+                t.title
+            FROM test_attempts a
+            INNER JOIN tests t
+                ON t.id = a.test_id
+            WHERE a.user_id = :user_id
+                AND a.status = "completed"
+            ORDER BY a.completed_at DESC, a.id DESC
+        ';
+
+        $statement = $pdo->prepare($sql);
+
+        $statement->execute([
+            'user_id' => $userId,
+        ]);
+
+        return $statement->fetchAll();
+    }
 }
