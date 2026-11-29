@@ -30,6 +30,7 @@ $isLastQuestion = $questionIndex === $totalQuestions - 1;
 
     <title><?= $escape($attempt['title']) ?> — Knowly</title>
 
+    <script src="/assets/js/theme.js"></script>
     <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 

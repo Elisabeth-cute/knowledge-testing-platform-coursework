@@ -6,6 +6,7 @@
 
     <title>Регистрация — Knowly</title>
 
+    <script src="/assets/js/theme.js"></script>
     <link rel="stylesheet" href="/assets/css/style.css">
     <link rel="stylesheet" href="/assets/css/auth.css">
 </head>

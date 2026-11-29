@@ -25,6 +25,7 @@ $totalQuestions = (int) $result['total_questions'];
 
     <title>Результат теста — Knowly</title>
 
+    <script src="/assets/js/theme.js"></script>
     <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 

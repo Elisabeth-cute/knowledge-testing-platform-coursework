@@ -43,6 +43,7 @@ $questionWord = static function (int $count): string {
 
     <title>Каталог тестов — Knowly</title>
 
+    <script src="/assets/js/theme.js"></script>
     <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 

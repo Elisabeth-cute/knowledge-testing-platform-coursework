@@ -21,6 +21,7 @@ $escape = static function ($value): string {
 
     <title>Создание теста — Knowly</title>
 
+    <script src="/assets/js/theme.js"></script>
     <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 

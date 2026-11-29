@@ -24,6 +24,7 @@ $correctOption = (string) ($old['correct_option'] ?? '0');
 
     <title>Вопросы теста — Knowly</title>
 
+    <script src="/assets/js/theme.js"></script>
     <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 

@@ -2020,3 +2020,235 @@ body {
 .profile-link:hover {
     color: #9fc2e3;
 }
+
+/* ========================================
+   KNOWLY THEME SYSTEM
+======================================== */
+
+/* LIGHT THEME — DEFAULT */
+
+:root {
+    color-scheme: light;
+
+    --primary: #52799D;
+    --primary-dark: #426887;
+
+    --text: #243448;
+    --muted: #66788C;
+
+    --background: #F4F7FB;
+    --white: #FFFFFF;
+
+    --border: #DCE5EE;
+    --surface: #EAF0F6;
+
+    --button-text: #FFFFFF;
+
+    --input-background: #FFFFFF;
+    --input-placeholder: #7D8DA0;
+
+    --selected-background: #E6EFF7;
+
+    --profile-card: #FFFFFF;
+    --score-color: #52799D;
+
+    --danger-background: #FCEEEF;
+    --danger-border: #E7C1C7;
+    --danger-text: #963C4A;
+
+    --border-hover: #AABFD3;
+    --focus-ring: rgba(82, 121, 157, 0.18);
+
+    --auth-page-background: #F4F7FB;
+    --auth-card-background: #FFFFFF;
+
+    --card-shadow: 0 15px 40px rgba(35, 52, 72, 0.07);
+}
+
+
+/* DARK THEME */
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --primary: #87A8C4;
+    --primary-dark: #607D96;
+
+    --text: #E6EDF3;
+    --muted: #9BAAB7;
+
+    --background: #111820;
+    --white: #F1F5F8;
+
+    --border: #34424E;
+    --surface: #1A2631;
+
+    --button-text: #101820;
+
+    --input-background: #111C26;
+    --input-placeholder: #8495A4;
+
+    --selected-background: #202F3D;
+
+    --profile-card: #1B2935;
+    --score-color: #9FC2E3;
+
+    --danger-background: #352329;
+    --danger-border: #73464F;
+    --danger-text: #E9A7AD;
+
+    --border-hover: #607D96;
+    --focus-ring: rgba(142, 175, 202, 0.15);
+
+    --auth-page-background: #101820;
+    --auth-card-background: #1B2935;
+
+    --card-shadow: none;
+}
+
+
+/* GENERAL COLORS */
+
+body {
+    background: var(--background);
+    color: var(--text);
+}
+
+.header,
+.footer {
+    background: var(--surface);
+    border-color: var(--border);
+}
+
+.how-it-works {
+    background: var(--surface);
+    border-color: var(--border);
+}
+
+.about,
+.catalog-page {
+    background: var(--background);
+}
+
+.hero {
+    background: var(--surface);
+}
+
+.category-card:hover {
+    border-color: var(--border-hover);
+}
+
+
+/* BUTTONS */
+
+.button,
+.admin-publish-button:hover {
+    color: var(--button-text);
+}
+
+.button-outline:hover {
+    color: var(--button-text);
+}
+
+
+/* ERRORS */
+
+.auth-error,
+.admin-publish-error {
+    background: var(--danger-background);
+    border-color: var(--danger-border);
+    color: var(--danger-text);
+}
+
+
+/* TEST ANSWERS */
+
+.attempt-option:has(input:checked) {
+    background: var(--selected-background);
+}
+
+
+/* PROFILE */
+
+.history-card,
+.profile-empty-state {
+    background: var(--profile-card);
+    border: 1px solid var(--border);
+}
+
+.history-card-main h3,
+.profile-empty-state h3 {
+    color: var(--text);
+}
+
+.history-date,
+.history-answers,
+.profile-empty-state p {
+    color: var(--muted);
+}
+
+.history-score {
+    color: var(--score-color);
+}
+
+.profile-link:hover {
+    color: var(--primary);
+}
+
+
+/* THEME SWITCH */
+
+.theme-toggle {
+    width: 37px;
+    height: 37px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    border: 1px solid var(--border);
+    border-radius: 50%;
+
+    background: var(--background);
+    color: var(--primary);
+
+    font-size: 19px;
+    line-height: 1;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s,
+        border-color 0.2s,
+        color 0.2s;
+}
+
+.theme-toggle:hover {
+    background: var(--surface);
+    border-color: var(--primary);
+}
+
+.theme-toggle:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 3px;
+}
+
+/* LOGOUT BUTTON */
+
+.logout-form .button.button-outline {
+    background: transparent;
+    color: var(--primary);
+    border-color: var(--primary);
+}
+
+.logout-form .button.button-outline:hover {
+    background: transparent;
+    color: var(--primary);
+    border-color: var(--primary);
+}
+
+.logout-form .button.button-outline:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 3px;
+}
