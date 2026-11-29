@@ -1962,3 +1962,26 @@ body {
         font-size: 29px;
     }
 }
+
+/* PROFILE CARDS — IMPROVED CONTRAST */
+
+.history-card {
+    background: #1b2935;
+    border: 1px solid #344654;
+}
+
+.history-card-main h3 {
+    color: #edf2f7;
+}
+
+.history-date {
+    color: #b4c2cf;
+}
+
+.history-score {
+    color: #9fc2e3;
+}
+
+.history-answers {
+    color: #b4c2cf;
+}
