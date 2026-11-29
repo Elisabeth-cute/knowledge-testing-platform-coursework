@@ -58,3 +58,18 @@ $router->get(
     '/test/attempt',
     [TestController::class, 'showAttempt']
     );
+
+$router->post(
+    '/test/answer',
+    [TestController::class, 'answer']
+    );
+
+$router->post(
+    '/test/finish',
+    [TestController::class, 'finish']
+    );
+
+$router->get(
+    '/test/result',
+    [TestController::class, 'showResult']
+    );
