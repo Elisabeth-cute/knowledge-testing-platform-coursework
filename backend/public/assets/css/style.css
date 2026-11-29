@@ -642,3 +642,391 @@ input {
         padding: 27px 22px;
     }
 }
+
+
+/* ========================================
+   KNOWLY CATALOG — DARK MINIMALIST DESIGN
+======================================== */
+
+:root {
+    --primary: #7895ad;
+    --primary-dark: #607d96;
+
+    --text: #e6edf3;
+    --muted: #9baab7;
+
+    --background: #111820;
+    --white: #f1f5f8;
+
+    --border: #34424e;
+    --surface: #1a2631;
+}
+
+
+/* GENERAL BACKGROUNDS */
+
+body {
+    background: var(--background);
+    color: var(--text);
+}
+
+.header,
+.footer {
+    background: var(--surface);
+    border-color: var(--border);
+}
+
+.how-it-works {
+    background: var(--surface);
+    border-color: var(--border);
+}
+
+.about {
+    background: var(--background);
+}
+
+
+/* HEADER */
+
+.navigation a:hover,
+.login-link:hover {
+    color: var(--primary);
+}
+
+.logo-icon {
+    background: var(--primary);
+    color: var(--white);
+}
+
+
+/* BUTTONS */
+
+.button {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: #101820;
+    border-radius: 3px;
+}
+
+.button:hover {
+    background: var(--primary-dark);
+    border-color: var(--primary-dark);
+}
+
+.button-outline {
+    background: transparent;
+    color: var(--primary);
+}
+
+.button-outline:hover {
+    background: var(--primary);
+    color: #101820;
+}
+
+
+/* CATALOG PAGE */
+
+.catalog-page {
+    padding: 55px 0 75px;
+    min-height: 430px;
+    background: var(--background);
+    border-bottom: 1px solid var(--border);
+}
+
+.catalog-heading {
+    margin-bottom: 35px;
+}
+
+.catalog-heading h1 {
+    margin-top: 12px;
+    font-size: 42px;
+    font-weight: 600;
+    letter-spacing: -1px;
+}
+
+.catalog-heading p {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+    max-width: 650px;
+}
+
+
+/* SEARCH AND FILTERS */
+
+.catalog-filters {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr auto;
+    align-items: end;
+    gap: 16px;
+
+    padding: 22px;
+    margin-bottom: 45px;
+
+    border: 1px solid var(--border);
+    background: var(--surface);
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.filter-group label {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.filter-group input,
+.filter-group select {
+    width: 100%;
+    min-height: 43px;
+    padding: 10px 12px;
+
+    border: 1px solid var(--border);
+    border-radius: 3px;
+
+    outline: none;
+    background: var(--background);
+    color: var(--text);
+
+    font: inherit;
+    font-size: 13px;
+}
+
+.filter-group input:focus,
+.filter-group select:focus {
+    border-color: var(--primary);
+}
+
+.filter-group select option {
+    background: var(--surface);
+    color: var(--text);
+}
+
+.filter-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.filter-actions .button {
+    min-height: 43px;
+}
+
+.reset-link {
+    color: var(--muted);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.reset-link:hover {
+    color: var(--primary);
+}
+
+
+/* RESULTS HEADING */
+
+.results-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+
+    margin-bottom: 22px;
+}
+
+.results-heading h2 {
+    font-size: 22px;
+    font-weight: 600;
+}
+
+.results-heading > span {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+
+/* TEST CARDS */
+
+.test-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.test-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 255px;
+    padding: 23px;
+
+    border: 1px solid var(--border);
+    background: var(--surface);
+}
+
+.test-category {
+    align-self: flex-start;
+    padding: 5px 9px;
+
+    border: 1px solid var(--border);
+    color: var(--primary);
+
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.test-card h3 {
+    margin-top: 19px;
+    font-size: 19px;
+    font-weight: 600;
+}
+
+.test-description {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.test-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+
+    margin-top: auto;
+    padding-top: 20px;
+
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.test-button {
+    width: 100%;
+    margin-top: 18px;
+}
+
+
+/* EMPTY CATALOG */
+
+.empty-state {
+    padding: 45px 25px;
+    border: 1px dashed var(--border);
+    background: var(--surface);
+    text-align: center;
+}
+
+.empty-state h3 {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.empty-state p {
+    max-width: 480px;
+    margin: 12px auto 0;
+
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+
+/* HOW IT WORKS */
+
+.section-heading h2,
+.about h2 {
+    color: var(--text);
+}
+
+.steps-grid {
+    border-color: var(--border);
+}
+
+.step-card + .step-card {
+    border-color: var(--border);
+}
+
+.step-card h3 {
+    color: var(--text);
+}
+
+.footer-content .logo {
+    color: var(--text);
+}
+
+
+/* AUTH PAGES */
+
+.auth-main {
+    background: var(--background);
+}
+
+.auth-card {
+    background: var(--surface);
+    border-color: var(--border);
+}
+
+.auth-form input {
+    background: var(--background);
+    color: var(--text);
+    border-color: var(--border);
+}
+
+.auth-form input:focus {
+    border-color: var(--primary);
+}
+
+.auth-error {
+    background: #35272b;
+    border-color: #73464f;
+    color: #e9a7ad;
+}
+
+
+/* RESPONSIVE */
+
+@media (max-width: 850px) {
+    .catalog-filters {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .filter-actions {
+        grid-column: 1 / -1;
+    }
+
+    .test-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .catalog-page {
+        padding: 40px 0 55px;
+    }
+
+    .catalog-heading h1 {
+        font-size: 32px;
+    }
+
+    .catalog-filters {
+        grid-template-columns: 1fr;
+        padding: 17px;
+    }
+
+    .filter-actions {
+        grid-column: auto;
+    }
+
+    .test-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .results-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 8px;
+    }
+}

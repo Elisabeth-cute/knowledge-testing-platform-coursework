@@ -12,18 +12,40 @@ $escape = static function ($value): string {
         'UTF-8'
     );
 };
+
+$questionWord = static function (int $count): string {
+    $lastTwoDigits = $count % 100;
+    $lastDigit = $count % 10;
+
+    if ($lastTwoDigits >= 11 && $lastTwoDigits <= 14) {
+        return 'вопросов';
+    }
+
+    if ($lastDigit === 1) {
+        return 'вопрос';
+    }
+
+    if ($lastDigit >= 2 && $lastDigit <= 4) {
+        return 'вопроса';
+    }
+
+    return 'вопросов';
+};
+
 ?>
 
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Knowly — проверка знаний</title>
+    <title>Каталог тестов — Knowly</title>
 
     <link rel="stylesheet" href="/assets/css/style.css">
 </head>
+
 <body>
 
 <header class="header">
@@ -49,6 +71,7 @@ $escape = static function ($value): string {
                 </span>
 
                 <form action="/logout" method="POST" class="logout-form">
+
                     <input
                         type="hidden"
                         name="_csrf_token"
@@ -58,6 +81,7 @@ $escape = static function ($value): string {
                     <button type="submit" class="button button-small button-outline">
                         Выйти
                     </button>
+
                 </form>
 
             <?php else: ?>
@@ -75,172 +99,200 @@ $escape = static function ($value): string {
     </div>
 </header>
 
+
 <main>
 
-    <section class="hero">
-        <div class="container hero-content">
+    <section class="catalog-page" id="catalog">
 
-            <div class="hero-text">
-
-                <span class="eyebrow">
-                    KNOWLEDGE TESTING PLATFORM
-                </span>
-
-                <h1>
-                    Не просто учи.
-                    <span>Проверяй, что знаешь.</span>
-                </h1>
-
-                <p>
-                    Проверяй свои знания в программировании,
-                    базах данных и других направлениях.
-                    Выбирай тему и находи то, что стоит повторить.
-                </p>
-
-                <div class="hero-actions">
-                    <a href="#catalog" class="button">
-                        Посмотреть направления
-                    </a>
-
-                    <a href="#how-it-works" class="text-link">
-                        Как это работает →
-                    </a>
-                </div>
-
-                <p class="hero-caption">
-                    Платформа для самостоятельной проверки знаний
-                </p>
-
-            </div>
-
-            <aside class="hero-aside">
-
-                <span class="aside-label">ПОДХОД KNOWLY</span>
-
-                <h2>Знания нужно не только получать, но и проверять.</h2>
-
-                <div class="aside-step">
-                    <span>01</span>
-                    <div>
-                        <strong>Выбери направление</strong>
-                        <p>Начни с интересующей тебя темы.</p>
-                    </div>
-                </div>
-
-                <div class="aside-step">
-                    <span>02</span>
-                    <div>
-                        <strong>Ответь на вопросы</strong>
-                        <p>Проверь, насколько хорошо знаешь материал.</p>
-                    </div>
-                </div>
-
-                <div class="aside-step">
-                    <span>03</span>
-                    <div>
-                        <strong>Оцени результат</strong>
-                        <p>Пойми, какие темы требуют повторения.</p>
-                    </div>
-                </div>
-
-            </aside>
-
-        </div>
-    </section>
-
-    <section class="catalog" id="catalog">
         <div class="container">
 
-            <div class="section-heading">
+            <div class="catalog-heading">
 
-                <div>
-                    <span class="eyebrow">НАПРАВЛЕНИЯ</span>
-                    <h2>Что будем проверять?</h2>
-                </div>
+                <span class="eyebrow">KNOWLEDGE TESTING PLATFORM</span>
+
+                <h1>Каталог тестов</h1>
 
                 <p>
-                    Несколько областей знаний, с которых
-                    можно начать знакомство с Knowly.
+                    Выбирай интересующую тему, проверяй свои знания
+                    и отслеживай результаты.
                 </p>
 
             </div>
 
-            <div class="category-grid">
 
-                <article class="category-card">
-                    <div class="category-top">
-                        <span class="category-number">01</span>
-                        <span class="category-status">Раздел готовится</span>
+            <form action="/" method="GET" class="catalog-filters">
+
+                <div class="filter-group">
+
+                    <label for="search">Поиск по названию</label>
+
+                    <input
+                        type="search"
+                        id="search"
+                        name="search"
+                        value="<?= $escape($search) ?>"
+                        placeholder="Например, PHP или SQL"
+                    >
+
+                </div>
+
+
+                <div class="filter-group">
+
+                    <label for="category">Категория</label>
+
+                    <select id="category" name="category">
+
+                        <option value="">Все категории</option>
+
+                        <?php foreach ($categories as $category): ?>
+
+                            <option
+                                value="<?= (int) $category['id'] ?>"
+                                <?= $categoryId === (int) $category['id'] ? 'selected' : '' ?>
+                            >
+                                <?= $escape($category['name']) ?>
+                            </option>
+
+                        <?php endforeach; ?>
+
+                    </select>
+
+                </div>
+
+
+                <div class="filter-actions">
+
+                    <button type="submit" class="button">
+                        Найти
+                    </button>
+
+                    <a href="/" class="reset-link">
+                        Сбросить
+                    </a>
+
+                </div>
+
+            </form>
+
+
+            <div class="catalog-results">
+
+                <div class="results-heading">
+
+                    <h2>Доступные тесты</h2>
+
+                    <span>
+                        Найдено: <?= count($tests) ?>
+                    </span>
+
+                </div>
+
+
+                <?php if (empty($tests)): ?>
+
+                    <div class="empty-state">
+
+                        <h3>Пока здесь нет тестов</h3>
+
+                        <p>
+                            Опубликованные тесты появятся в этом разделе.
+                            Попробуй изменить параметры поиска.
+                        </p>
+
                     </div>
 
-                    <h3>Программирование</h3>
+                <?php else: ?>
 
-                    <p>
-                        Языки программирования, алгоритмы,
-                        структуры данных и принципы разработки.
-                    </p>
-                </article>
+                    <div class="test-grid">
 
-                <article class="category-card">
-                    <div class="category-top">
-                        <span class="category-number">02</span>
-                        <span class="category-status">Раздел готовится</span>
+                        <?php foreach ($tests as $test): ?>
+
+                            <article class="test-card">
+
+                                <span class="test-category">
+                                    <?= $escape($test['category_name']) ?>
+                                </span>
+
+                                <h3>
+                                    <?= $escape($test['title']) ?>
+                                </h3>
+
+                                <p class="test-description">
+                                    <?= $escape(
+                                        $test['description'] ?: 'Описание пока не добавлено.'
+                                    ) ?>
+                                </p>
+
+                                <div class="test-meta">
+
+                                    <span>
+                                        <?= (int) $test['question_count'] ?>
+                                        <?= $questionWord((int) $test['question_count']) ?>
+                                    </span>
+
+                                    <?php if ($test['time_limit_minutes'] !== null): ?>
+
+                                        <span>
+                                            <?= (int) $test['time_limit_minutes'] ?>
+                                            мин.
+                                        </span>
+
+                                    <?php endif; ?>
+
+                                </div>
+
+                                <a
+                                    href="/test?id=<?= (int) $test['id'] ?>"
+                                    class="button test-button"
+                                >
+                                    Пройти тест
+                                </a>
+
+                            </article>
+
+                        <?php endforeach; ?>
+
                     </div>
 
-                    <h3>Базы данных</h3>
-
-                    <p>
-                        SQL, проектирование баз данных,
-                        запросы и управление информацией.
-                    </p>
-                </article>
-
-                <article class="category-card">
-                    <div class="category-top">
-                        <span class="category-number">03</span>
-                        <span class="category-status">Раздел готовится</span>
-                    </div>
-
-                    <h3>Общие знания</h3>
-
-                    <p>
-                        Информатика, информационные технологии,
-                        логика и цифровая грамотность.
-                    </p>
-                </article>
+                <?php endif; ?>
 
             </div>
 
         </div>
+
     </section>
+
 
     <section class="how-it-works" id="how-it-works">
+
         <div class="container">
 
             <div class="section-heading">
+
                 <div>
                     <span class="eyebrow">ПОРЯДОК РАБОТЫ</span>
-                    <h2>Всё по существу</h2>
+                    <h2>Как это работает?</h2>
                 </div>
+
             </div>
+
 
             <div class="steps-grid">
 
                 <article class="step-card">
                     <span class="step-number">01 / ВЫБОР</span>
-                    <h3>Найди нужную тему</h3>
+                    <h3>Выбери тест</h3>
                     <p>
-                        Выбери направление и подходящий тест
-                        из каталога платформы.
+                        Найди подходящую тему в каталоге платформы.
                     </p>
                 </article>
 
                 <article class="step-card">
                     <span class="step-number">02 / ПРОВЕРКА</span>
-                    <h3>Пройди тестирование</h3>
+                    <h3>Ответь на вопросы</h3>
                     <p>
-                        Ответь на вопросы и проверь,
-                        насколько хорошо усвоен материал.
+                        Пройди тест и проверь свои знания.
                     </p>
                 </article>
 
@@ -248,37 +300,42 @@ $escape = static function ($value): string {
                     <span class="step-number">03 / РЕЗУЛЬТАТ</span>
                     <h3>Изучи результат</h3>
                     <p>
-                        Посмотри количество правильных ответов
-                        и оцени свои знания.
+                        Посмотри количество правильных ответов.
                     </p>
                 </article>
 
             </div>
 
         </div>
+
     </section>
 
+
     <section class="about" id="about">
+
         <div class="container about-content">
 
             <div>
                 <span class="eyebrow">О ПРОЕКТЕ</span>
-                <h2>Knowly — платформа для работы со знаниями.</h2>
+                <h2>Knowly — платформа для проверки знаний.</h2>
             </div>
 
             <p>
                 Проект предназначен для создания и прохождения
                 тестов с последующим сохранением результатов.
-                Его задача — сделать самостоятельную проверку
-                знаний понятной и доступной.
+                Он помогает самостоятельно оценивать уровень
+                знаний и определять темы, требующие повторения.
             </p>
 
         </div>
+
     </section>
 
 </main>
 
+
 <footer class="footer">
+
     <div class="container footer-content">
 
         <a href="/" class="logo">
@@ -289,6 +346,7 @@ $escape = static function ($value): string {
         <span>© 2026 Knowly</span>
 
     </div>
+
 </footer>
 
 </body>
