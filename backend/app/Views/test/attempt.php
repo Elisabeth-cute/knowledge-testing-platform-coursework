@@ -158,28 +158,63 @@ $isLastQuestion = $questionIndex === $totalQuestions - 1;
                         value="<?= (int) $currentQuestion['id'] ?>"
                     >
 
-                    <?php foreach ($currentQuestion['options'] as $index => $option): ?>
+                    <?php if ($currentQuestion['question_type'] === 'text'): ?>
 
-                        <label class="attempt-option">
+                        <div class="attempt-text-answer-group">
 
-                            <input
-                                type="radio"
-                                name="option_id"
-                                value="<?= (int) $option['id'] ?>"
-                                <?= (int) $selectedOptionId === (int) $option['id'] ? 'checked' : '' ?>
-                            >
+                            <label for="text_answer">
+                                Ваш ответ
+                            </label>
 
-                            <span class="attempt-option-number">
-                                <?= chr(65 + $index) ?>
-                            </span>
+                            <textarea
+                                id="text_answer"
+                                class="attempt-text-answer"
+                                name="text_answer"
+                                rows="4"
+                                maxlength="500"
+                                placeholder="Введите ответ"
+                            ><?= $escape($savedTextAnswer) ?></textarea>
 
-                            <span class="attempt-option-text">
-                                <?= $escape($option['option_text']) ?>
-                            </span>
+                        </div>
 
-                        </label>
+                    <?php else: ?>
 
-                    <?php endforeach; ?>
+                        <?php if ($currentQuestion['question_type'] === 'multiple_choice'): ?>
+
+                            <p class="question-form-description">
+                                Выберите все подходящие варианты ответа.
+                            </p>
+
+                        <?php endif; ?>
+
+                        <?php foreach ($currentQuestion['options'] as $index => $option): ?>
+
+                            <label class="attempt-option">
+
+                                <input
+                                    type="<?= $currentQuestion['question_type'] === 'multiple_choice' ? 'checkbox' : 'radio' ?>"
+                                    name="option_ids[]"
+                                    value="<?= (int) $option['id'] ?>"
+                                    <?= in_array(
+                                        (int) $option['id'],
+                                        $selectedOptionIds,
+                                        true
+                                    ) ? 'checked' : '' ?>
+                                >
+
+                                <span class="attempt-option-number">
+                                    <?= chr(65 + $index) ?>
+                                </span>
+
+                                <span class="attempt-option-text">
+                                    <?= $escape($option['option_text']) ?>
+                                </span>
+
+                            </label>
+
+                        <?php endforeach; ?>
+
+                    <?php endif; ?>
 
 
                     <div class="attempt-navigation">

@@ -11,7 +11,18 @@ $escape = static function ($value): string {
 };
 
 $options = $old['options'] ?? ['', '', '', ''];
-$correctOption = (string) ($old['correct_option'] ?? '0');
+$questionType = $old['question_type'] ?? 'single_choice';
+$correctOptions = array_map(
+    'strval',
+    $old['correct_options'] ?? ['0']
+);
+$correctAnswerText = $old['correct_answer_text'] ?? '';
+
+$typeLabels = [
+    'single_choice' => 'Один правильный ответ',
+    'multiple_choice' => 'Несколько правильных ответов',
+    'text' => 'Текстовый ответ',
+];
 
 ?>
 
@@ -62,18 +73,31 @@ $correctOption = (string) ($old['correct_option'] ?? '0');
                     <?= $escape($test['title']) ?>
                 </p>
 
+                <?php if ($isPublished): ?>
+                    <p class="question-form-description">
+                        Тест опубликован. Изменения сразу появятся для новых прохождений.
+                        После первой попытки редактирование будет заблокировано.
+                    </p>
+                <?php endif; ?>
+
             </div>
 
         </div>
 
 
+        <?php if ($notice !== null): ?>
+            <div class="admin-notice">
+                <?= $escape($notice) ?>
+            </div>
+        <?php endif; ?>
+
+
         <section class="question-form-card">
 
-            <h2>Добавить вопрос</h2>
+            <h2><?= $escape($formHeading) ?></h2>
 
             <p class="question-form-description">
-                Напиши вопрос, добавь варианты ответа
-                и отметь правильный.
+                Выбери тип вопроса, введи текст и укажи правильный ответ.
             </p>
 
 
@@ -87,7 +111,7 @@ $correctOption = (string) ($old['correct_option'] ?? '0');
 
 
             <form
-                action="/admin/tests/questions"
+                action="<?= $escape($formAction) ?>"
                 method="POST"
                 class="admin-form"
             >
@@ -104,6 +128,46 @@ $correctOption = (string) ($old['correct_option'] ?? '0');
                     value="<?= (int) $test['id'] ?>"
                 >
 
+                <?php if ($isEditing): ?>
+                    <input
+                        type="hidden"
+                        name="question_id"
+                        value="<?= (int) $editingQuestionId ?>"
+                    >
+                <?php endif; ?>
+
+
+                <div class="admin-form-group">
+
+                    <label for="question_type">
+                        Тип вопроса
+                    </label>
+
+                    <select id="question_type" name="question_type" required>
+                        <option
+                            value="single_choice"
+                            <?= $questionType === 'single_choice' ? 'selected' : '' ?>
+                        >
+                            Один правильный ответ
+                        </option>
+
+                        <option
+                            value="multiple_choice"
+                            <?= $questionType === 'multiple_choice' ? 'selected' : '' ?>
+                        >
+                            Несколько правильных ответов
+                        </option>
+
+                        <option
+                            value="text"
+                            <?= $questionType === 'text' ? 'selected' : '' ?>
+                        >
+                            Текстовый ответ
+                        </option>
+                    </select>
+
+                </div>
+
 
                 <div class="admin-form-group">
 
@@ -118,70 +182,108 @@ $correctOption = (string) ($old['correct_option'] ?? '0');
                         maxlength="2000"
                         placeholder="Введите текст вопроса"
                         required
-                    ><?= $escape($old['question_text']) ?></textarea>
+                    ><?= $escape($old['question_text'] ?? '') ?></textarea>
 
                 </div>
 
 
-                <div class="question-options-heading">
+                <div id="choice-options">
 
-                    <h3>Варианты ответов</h3>
+                    <div class="question-options-heading">
 
-                    <span>
-                        От 2 до 4 вариантов. Выбери один правильный.
+                        <h3>Варианты ответов</h3>
+
+                        <span id="correct-options-hint">
+                            От 2 до 4 вариантов. Отметьте один правильный.
+                        </span>
+
+                    </div>
+
+
+                    <?php for ($index = 0; $index < 4; $index++): ?>
+
+                        <div class="question-option-row">
+
+                            <input
+                                class="correct-option-input"
+                                type="radio"
+                                name="correct_options[]"
+                                value="<?= $index ?>"
+                                aria-label="Правильный вариант <?= $index + 1 ?>"
+                                <?= in_array((string) $index, $correctOptions, true) ? 'checked' : '' ?>
+                            >
+
+                            <div class="admin-form-group">
+
+                                <label for="option_<?= $index ?>">
+                                    Вариант <?= $index + 1 ?>
+                                    <?php if ($index < 2): ?>
+                                        (обязательно)
+                                    <?php endif; ?>
+                                </label>
+
+                                <input
+                                    class="question-option-input"
+                                    type="text"
+                                    id="option_<?= $index ?>"
+                                    name="options[<?= $index ?>]"
+                                    maxlength="500"
+                                    value="<?= $escape($options[$index] ?? '') ?>"
+                                    placeholder="Введите вариант ответа"
+                                    <?= $index < 2 ? 'required' : '' ?>
+                                >
+
+                            </div>
+
+                        </div>
+
+                    <?php endfor; ?>
+
+                </div>
+
+
+                <div id="text-answer-group" class="admin-form-group" hidden>
+
+                    <label for="correct_answer_text">
+                        Правильный текстовый ответ
+                    </label>
+
+                    <input
+                        type="text"
+                        id="correct_answer_text"
+                        name="correct_answer_text"
+                        maxlength="500"
+                        value="<?= $escape($correctAnswerText) ?>"
+                        placeholder="Введите правильный ответ"
+                        disabled
+                    >
+
+                    <span class="question-form-description">
+                        Ответ проверяется автоматически: без учёта регистра,
+                        с игнорированием пробелов в начале и конце.
                     </span>
 
                 </div>
 
 
-                <?php for ($index = 0; $index < 4; $index++): ?>
-
-                    <div class="question-option-row">
-
-                        <input
-                            type="radio"
-                            name="correct_option"
-                            value="<?= $index ?>"
-                            aria-label="Правильный вариант <?= $index + 1 ?>"
-                            <?= $correctOption === (string) $index ? 'checked' : '' ?>
-                            <?= $index < 2 ? 'required' : '' ?>
-                        >
-
-                        <div class="admin-form-group">
-
-                            <label for="option_<?= $index ?>">
-                                Вариант <?= $index + 1 ?>
-                                <?php if ($index < 2): ?>
-                                    (обязательно)
-                                <?php endif; ?>
-                            </label>
-
-                            <input
-                                type="text"
-                                id="option_<?= $index ?>"
-                                name="options[<?= $index ?>]"
-                                maxlength="500"
-                                value="<?= $escape($options[$index] ?? '') ?>"
-                                placeholder="Введите вариант ответа"
-                                <?= $index < 2 ? 'required' : '' ?>
-                            >
-
-                        </div>
-
-                    </div>
-
-                <?php endfor; ?>
-
-
                 <div class="question-form-actions">
 
                     <button type="submit" class="button">
-                        Сохранить вопрос
+                        <?= $escape($submitLabel) ?>
                     </button>
 
-                    <a href="/admin" class="reset-link">
-                        К списку тестов
-                    </a>
+                    <?php if ($isEditing): ?>
+                        <a
+                            href="/admin/tests/questions?id=<?= (int) $test['id'] ?>"
+                            class="reset-link"
+                        >
+                            Отменить редактирование
+                        </a>
+                    <?php else: ?>
+                        <a href="/admin" class="reset-link">
+                            К списку тестов
+                        </a>
+                    <?php endif; ?>
 
                 </div>
 
@@ -231,28 +333,62 @@ $correctOption = (string) ($old['correct_option'] ?? '0');
                                 <?= $escape($question['question_text']) ?>
                             </h3>
 
-                            <div class="question-saved-options">
+                            <p class="question-form-description">
+                                <?= $escape(
+                                    $typeLabels[$question['question_type']]
+                                    ?? 'Неизвестный тип вопроса'
+                                ) ?>
+                            </p>
 
-                                <?php foreach ($question['options'] as $option): ?>
+                            <?php if ($question['question_type'] === 'text'): ?>
 
+                                <div class="question-saved-options">
                                     <div class="question-saved-option">
-
                                         <span>
-                                            <?= $escape($option['option_text']) ?>
+                                            <?= $escape($question['correct_answer_text']) ?>
                                         </span>
 
-                                        <?php if ($option['is_correct']): ?>
+                                        <span class="correct-label">
+                                            Правильный ответ
+                                        </span>
+                                    </div>
+                                </div>
 
-                                            <span class="correct-label">
-                                                Правильный ответ
+                            <?php else: ?>
+
+                                <div class="question-saved-options">
+
+                                    <?php foreach ($question['options'] as $option): ?>
+
+                                        <div class="question-saved-option">
+
+                                            <span>
+                                                <?= $escape($option['option_text']) ?>
                                             </span>
 
-                                        <?php endif; ?>
+                                            <?php if ($option['is_correct']): ?>
 
-                                    </div>
+                                                <span class="correct-label">
+                                                    Правильный ответ
+                                                </span>
 
-                                <?php endforeach; ?>
+                                            <?php endif; ?>
 
+                                        </div>
+
+                                    <?php endforeach; ?>
+
+                                </div>
+
+                            <?php endif; ?>
+
+                            <div class="question-form-actions">
+                                <a
+                                    href="/admin/tests/questions/edit?id=<?= (int) $question['id'] ?>"
+                                    class="admin-action-link"
+                                >
+                                    Редактировать
+                                </a>
                             </div>
 
                         </article>
@@ -268,6 +404,46 @@ $correctOption = (string) ($old['correct_option'] ?? '0');
     </div>
 
 </main>
+
+
+<script>
+    const questionTypeSelect = document.getElementById('question_type');
+    const choiceOptions = document.getElementById('choice-options');
+    const textAnswerGroup = document.getElementById('text-answer-group');
+    const correctAnswerInput = document.getElementById('correct_answer_text');
+    const correctOptionsHint = document.getElementById('correct-options-hint');
+    const correctOptionInputs = document.querySelectorAll('.correct-option-input');
+    const optionInputs = document.querySelectorAll('.question-option-input');
+
+    function updateQuestionTypeFields() {
+        const questionType = questionTypeSelect.value;
+        const isTextQuestion = questionType === 'text';
+        const isMultipleChoice = questionType === 'multiple_choice';
+
+        choiceOptions.hidden = isTextQuestion;
+        textAnswerGroup.hidden = !isTextQuestion;
+
+        correctAnswerInput.disabled = !isTextQuestion;
+        correctAnswerInput.required = isTextQuestion;
+
+        correctOptionsHint.textContent = isMultipleChoice
+            ? 'От 2 до 4 вариантов. Отметьте минимум два правильных.'
+            : 'От 2 до 4 вариантов. Отметьте один правильный.';
+
+        correctOptionInputs.forEach((input) => {
+            input.type = isMultipleChoice ? 'checkbox' : 'radio';
+            input.disabled = isTextQuestion;
+        });
+
+        optionInputs.forEach((input, index) => {
+            input.disabled = isTextQuestion;
+            input.required = !isTextQuestion && index < 2;
+        });
+    }
+
+    questionTypeSelect.addEventListener('change', updateQuestionTypeFields);
+    updateQuestionTypeFields();
+</script>
 
 </body>
 </html>

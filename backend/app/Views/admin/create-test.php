@@ -170,8 +170,22 @@ $escape = static function ($value): string {
 
                 <div class="admin-form-actions">
 
-                    <button type="submit" class="button">
+                    <button
+                        type="submit"
+                        name="after_save"
+                        value="admin"
+                        class="button button-outline"
+                    >
                         Сохранить черновик
+                    </button>
+
+                    <button
+                        type="submit"
+                        name="after_save"
+                        value="questions"
+                        class="button"
+                    >
+                        Сохранить и перейти к вопросам
                     </button>
 
                     <a href="/admin" class="reset-link">

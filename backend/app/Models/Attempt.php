@@ -156,13 +156,14 @@ class Attempt
 
     /**
      * Получает сохранённые ответы пользователя.
+     * Поддерживает старые записи с answer_option_id и новые наборы вариантов.
      */
     public static function getSavedAnswers(int $attemptId): array
     {
         $pdo = Database::getConnection();
 
         $statement = $pdo->prepare(
-            'SELECT question_id, answer_option_id
+            'SELECT id, question_id, answer_option_id, text_answer
              FROM user_answers
              WHERE attempt_id = :attempt_id'
         );
@@ -171,30 +172,72 @@ class Attempt
             'attempt_id' => $attemptId,
         ]);
 
-        $rows = $statement->fetchAll();
-
         $answers = [];
 
-        foreach ($rows as $row) {
-            $answers[(int) $row['question_id']] =
+        foreach ($statement->fetchAll() as $row) {
+            $questionId = (int) $row['question_id'];
+
+            $answers[$questionId] = [
+                'user_answer_id' => (int) $row['id'],
+                'option_ids' => [],
+                'text_answer' => (string) ($row['text_answer'] ?? ''),
+            ];
+
+            // Старые и новые одиночные ответы продолжают читаться из основной таблицы.
+            if ($row['answer_option_id'] !== null) {
+                $answers[$questionId]['option_ids'][] =
+                    (int) $row['answer_option_id'];
+            }
+        }
+
+        $optionsStatement = $pdo->prepare(
+            'SELECT
+                ua.question_id,
+                uao.answer_option_id
+             FROM user_answer_options uao
+             INNER JOIN user_answers ua
+                ON ua.id = uao.user_answer_id
+             WHERE ua.attempt_id = :attempt_id'
+        );
+
+        $optionsStatement->execute([
+            'attempt_id' => $attemptId,
+        ]);
+
+        foreach ($optionsStatement->fetchAll() as $row) {
+            $questionId = (int) $row['question_id'];
+
+            if (!isset($answers[$questionId])) {
+                continue;
+            }
+
+            $answers[$questionId]['option_ids'][] =
                 (int) $row['answer_option_id'];
         }
+
+        foreach ($answers as &$answer) {
+            $answer['option_ids'] = array_values(
+                array_unique($answer['option_ids'])
+            );
+        }
+        unset($answer);
 
         return $answers;
     }
 
 
     /**
-     * Сохраняет или изменяет ответ пользователя.
+     * Сохраняет ответ на одиночный, множественный или текстовый вопрос.
+     * Для вопросов с вариантами используется массив идентификаторов.
      */
     public static function saveAnswer(
         int $attemptId,
         int $userId,
         int $questionId,
-        int $optionId
+        array $optionIds = [],
+        ?string $textAnswer = null
     ): void {
         $pdo = Database::getConnection();
-
         $pdo->beginTransaction();
 
         try {
@@ -236,54 +279,137 @@ class Attempt
                 );
             }
 
-
             if ($attempt['time_limit_minutes'] !== null) {
                 $timeLimitSeconds =
                     (int) $attempt['time_limit_minutes'] * 60;
 
-                if (
-                    (int) $attempt['elapsed_seconds']
-                    >= $timeLimitSeconds
-                ) {
-                    throw new RuntimeException(
-                        'time_expired'
-                    );
+                if ((int) $attempt['elapsed_seconds'] >= $timeLimitSeconds) {
+                    throw new RuntimeException('time_expired');
                 }
             }
 
-
-            $optionStatement = $pdo->prepare(
-                'SELECT ao.is_correct
-                 FROM answer_options ao
-                 INNER JOIN questions q
-                    ON q.id = ao.question_id
-                 WHERE ao.id = :option_id
-                    AND q.id = :question_id
-                    AND q.test_id = :test_id'
+            $questionStatement = $pdo->prepare(
+                'SELECT question_type, correct_answer_text
+                 FROM questions
+                 WHERE id = :question_id
+                    AND test_id = :test_id'
             );
 
-            $optionStatement->execute([
-                'option_id' => $optionId,
+            $questionStatement->execute([
                 'question_id' => $questionId,
                 'test_id' => $attempt['test_id'],
             ]);
 
-            $option = $optionStatement->fetch();
+            $question = $questionStatement->fetch();
 
-            if ($option === false) {
+            if ($question === false) {
                 throw new InvalidArgumentException(
-                    'Выбранный вариант ответа не существует.'
+                    'Вопрос не принадлежит этому тесту.'
                 );
             }
 
+            $questionType = $question['question_type'];
+            $optionIds = array_values(array_unique(array_map('intval', $optionIds)));
+            $storedOptionId = null;
+            $storedTextAnswer = null;
+            $isCorrect = false;
 
-            $isCorrect = (bool) $option['is_correct'];
+            if ($questionType === 'text') {
+                if ($optionIds !== []) {
+                    throw new InvalidArgumentException(
+                        'Для текстового вопроса нельзя выбирать варианты.'
+                    );
+                }
+
+                $textAnswer = trim($textAnswer ?? '');
+
+                if (mb_strlen($textAnswer, 'UTF-8') > 500) {
+                    throw new InvalidArgumentException(
+                        'Ответ не должен превышать 500 символов.'
+                    );
+                }
+
+                $storedTextAnswer = $textAnswer;
+
+                $correctAnswer = trim(
+                    (string) ($question['correct_answer_text'] ?? '')
+                );
+
+                if ($textAnswer !== '' && $correctAnswer !== '') {
+                    $isCorrect = mb_strtolower($textAnswer, 'UTF-8')
+                        === mb_strtolower($correctAnswer, 'UTF-8');
+                }
+            } elseif (
+                $questionType === 'single_choice'
+                || $questionType === 'multiple_choice'
+            ) {
+                if ($textAnswer !== null && trim($textAnswer) !== '') {
+                    throw new InvalidArgumentException(
+                        'Для этого вопроса нужно выбрать вариант ответа.'
+                    );
+                }
+
+                if (
+                    $questionType === 'single_choice'
+                    && count($optionIds) > 1
+                ) {
+                    throw new InvalidArgumentException(
+                        'Для этого вопроса можно выбрать только один вариант.'
+                    );
+                }
+
+                $optionsStatement = $pdo->prepare(
+                    'SELECT id, is_correct
+                     FROM answer_options
+                     WHERE question_id = :question_id'
+                );
+
+                $optionsStatement->execute([
+                    'question_id' => $questionId,
+                ]);
+
+                $questionOptions = [];
+                $correctOptionIds = [];
+
+                foreach ($optionsStatement->fetchAll() as $option) {
+                    $optionId = (int) $option['id'];
+                    $questionOptions[$optionId] = (bool) $option['is_correct'];
+
+                    if ((bool) $option['is_correct']) {
+                        $correctOptionIds[] = $optionId;
+                    }
+                }
+
+                foreach ($optionIds as $optionId) {
+                    if (!array_key_exists($optionId, $questionOptions)) {
+                        throw new InvalidArgumentException(
+                            'Выбранный вариант ответа не принадлежит вопросу.'
+                        );
+                    }
+                }
+
+                if ($questionType === 'single_choice') {
+                    if (count($optionIds) === 1) {
+                        $storedOptionId = $optionIds[0];
+                        $isCorrect = $questionOptions[$storedOptionId];
+                    }
+                } else {
+                    sort($optionIds);
+                    sort($correctOptionIds);
+
+                    $isCorrect = $optionIds !== []
+                        && $optionIds === $correctOptionIds;
+                }
+            } else {
+                throw new InvalidArgumentException('Неизвестный тип вопроса.');
+            }
 
             $answerStatement = $pdo->prepare(
                 'INSERT INTO user_answers (
                     attempt_id,
                     question_id,
                     answer_option_id,
+                    text_answer,
                     is_correct,
                     answered_at
                 )
@@ -291,11 +417,13 @@ class Attempt
                     :attempt_id,
                     :question_id,
                     :answer_option_id,
+                    :text_answer,
                     :is_correct,
                     CURRENT_TIMESTAMP
                 )
                 ON DUPLICATE KEY UPDATE
                     answer_option_id = :updated_option_id,
+                    text_answer = :updated_text_answer,
                     is_correct = :updated_is_correct,
                     answered_at = CURRENT_TIMESTAMP'
             );
@@ -303,16 +431,59 @@ class Attempt
             $answerStatement->execute([
                 'attempt_id' => $attemptId,
                 'question_id' => $questionId,
-                'answer_option_id' => $optionId,
+                'answer_option_id' => $storedOptionId,
+                'text_answer' => $storedTextAnswer,
                 'is_correct' => $isCorrect ? 1 : 0,
-                'updated_option_id' => $optionId,
+                'updated_option_id' => $storedOptionId,
+                'updated_text_answer' => $storedTextAnswer,
                 'updated_is_correct' => $isCorrect ? 1 : 0,
             ]);
 
+            $idStatement = $pdo->prepare(
+                'SELECT id
+                 FROM user_answers
+                 WHERE attempt_id = :attempt_id
+                    AND question_id = :question_id'
+            );
+
+            $idStatement->execute([
+                'attempt_id' => $attemptId,
+                'question_id' => $questionId,
+            ]);
+
+            $userAnswerId = (int) $idStatement->fetchColumn();
+
+            $deleteOptionsStatement = $pdo->prepare(
+                'DELETE FROM user_answer_options
+                 WHERE user_answer_id = :user_answer_id'
+            );
+
+            $deleteOptionsStatement->execute([
+                'user_answer_id' => $userAnswerId,
+            ]);
+
+            if ($questionType === 'multiple_choice' && $optionIds !== []) {
+                $insertOptionStatement = $pdo->prepare(
+                    'INSERT INTO user_answer_options (
+                        user_answer_id,
+                        answer_option_id
+                    )
+                    VALUES (
+                        :user_answer_id,
+                        :answer_option_id
+                    )'
+                );
+
+                foreach ($optionIds as $optionId) {
+                    $insertOptionStatement->execute([
+                        'user_answer_id' => $userAnswerId,
+                        'answer_option_id' => $optionId,
+                    ]);
+                }
+            }
+
             $pdo->commit();
-
         } catch (Throwable $exception) {
-
             if ($pdo->inTransaction()) {
                 $pdo->rollBack();
             }

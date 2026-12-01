@@ -7,6 +7,7 @@
 
     let currentTheme = 'light';
 
+    // Загружаем сохранённую тему.
     try {
         const savedTheme = localStorage.getItem(storageKey);
 
@@ -17,8 +18,10 @@
         currentTheme = 'light';
     }
 
+    // Применяем тему при загрузке страницы.
     root.dataset.theme = currentTheme;
 
+    // Обновляем внешний вид и атрибуты кнопки.
     function updateThemeButton(button) {
         const isDark = currentTheme === 'dark';
 
@@ -37,6 +40,7 @@
         button.setAttribute('aria-pressed', String(isDark));
     }
 
+    // Создаём переключатель темы в шапке сайта.
     function initThemeSwitcher() {
         const header = document.querySelector('.header-content');
 
@@ -53,23 +57,35 @@
 
         const headerActions = header.querySelector('.header-actions');
 
+        // Если в шапке уже есть блок с действиями,
+        // добавляем переключатель перед остальными кнопками.
         if (headerActions) {
             headerActions.insertBefore(
                 button,
                 headerActions.firstElementChild
             );
         } else {
+            // На страницах авторизации объединяем
+            // переключатель и ссылку в один блок справа.
             const rightControl = header.querySelector(
                 '.user-greeting, .login-link, .auth-back-link'
             );
 
             if (rightControl) {
-                header.insertBefore(button, rightControl);
+                const actions = document.createElement('div');
+
+                actions.className = 'header-actions';
+
+                header.insertBefore(actions, rightControl);
+
+                actions.appendChild(button);
+                actions.appendChild(rightControl);
             } else {
                 header.appendChild(button);
             }
         }
 
+        // Переключаем тему при нажатии.
         button.addEventListener('click', () => {
             currentTheme = currentTheme === 'light'
                 ? 'dark'
@@ -77,10 +93,11 @@
 
             root.dataset.theme = currentTheme;
 
+            // Сохраняем выбор пользователя.
             try {
                 localStorage.setItem(storageKey, currentTheme);
             } catch (error) {
-                // Выбор останется активным до закрытия страницы.
+                // Выбранная тема останется активной до закрытия страницы.
             }
 
             updateThemeButton(button);

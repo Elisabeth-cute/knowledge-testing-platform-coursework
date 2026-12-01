@@ -211,9 +211,13 @@ class TestController
         $currentQuestion = $questions[$questionIndex];
 
         $savedAnswers = Attempt::getSavedAnswers($attemptId);
+        $savedAnswer = $savedAnswers[$currentQuestion['id']] ?? [
+            'option_ids' => [],
+            'text_answer' => '',
+        ];
 
-        $selectedOptionId =
-            $savedAnswers[$currentQuestion['id']] ?? null;
+        $selectedOptionIds = $savedAnswer['option_ids'];
+        $savedTextAnswer = $savedAnswer['text_answer'];
 
         $csrfToken = Csrf::getToken();
 
@@ -327,18 +331,25 @@ class TestController
             return;
         }
 
-        $optionValue = $_POST['option_id'] ?? null;
+        $rawOptionIds = $_POST['option_ids'] ?? [];
 
-        if ($optionValue !== null && $optionValue !== '') {
+        if (!is_array($rawOptionIds)) {
+            http_response_code(400);
+            echo 'Некорректный формат выбранных вариантов.';
+            return;
+        }
 
-            if (!is_string($optionValue)) {
+        $optionIds = [];
+
+        foreach ($rawOptionIds as $rawOptionId) {
+            if (!is_string($rawOptionId) && !is_int($rawOptionId)) {
                 http_response_code(400);
                 echo 'Некорректный вариант ответа.';
                 return;
             }
 
             $optionId = filter_var(
-                $optionValue,
+                (string) $rawOptionId,
                 FILTER_VALIDATE_INT
             );
 
@@ -348,45 +359,49 @@ class TestController
                 return;
             }
 
-            try {
-                Attempt::saveAnswer(
-                    $attemptId,
-                    $userId,
-                    $questionId,
-                    $optionId
+            $optionIds[] = (int) $optionId;
+        }
+
+        $rawTextAnswer = $_POST['text_answer'] ?? '';
+
+        if (!is_string($rawTextAnswer)) {
+            http_response_code(400);
+            echo 'Некорректный текстовый ответ.';
+            return;
+        }
+
+        try {
+            Attempt::saveAnswer(
+                $attemptId,
+                $userId,
+                $questionId,
+                $optionIds,
+                $rawTextAnswer
+            );
+        } catch (InvalidArgumentException $exception) {
+            http_response_code(400);
+            echo 'Выбранный или введённый ответ недействителен.';
+            return;
+        } catch (RuntimeException $exception) {
+            if ($exception->getMessage() === 'time_expired') {
+                Attempt::finish($attemptId, $userId);
+
+                header(
+                    'Location: /test/result?id=' . $attemptId
                 );
 
-            } catch (InvalidArgumentException $exception) {
-
-                http_response_code(400);
-                echo 'Выбранный вариант ответа недействителен.';
-                return;
-
-            } catch (RuntimeException $exception) {
-
-                if ($exception->getMessage() === 'time_expired') {
-
-                    Attempt::finish($attemptId, $userId);
-
-                    header(
-                        'Location: /test/result?id=' . $attemptId
-                    );
-
-                    exit;
-                }
-
-                http_response_code(409);
-                echo 'Не удалось сохранить ответ. Попытка уже завершена.';
-                return;
-
-            } catch (Throwable $exception) {
-
-                error_log($exception->getMessage());
-
-                http_response_code(500);
-                echo 'Не удалось сохранить ответ.';
-                return;
+                exit;
             }
+
+            http_response_code(409);
+            echo 'Не удалось сохранить ответ. Попытка уже завершена.';
+            return;
+        } catch (Throwable $exception) {
+            error_log($exception->getMessage());
+
+            http_response_code(500);
+            echo 'Не удалось сохранить ответ.';
+            return;
         }
 
         if (($_POST['finish'] ?? '') === '1') {

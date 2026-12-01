@@ -189,9 +189,12 @@ $statusLabels = [
 
                                     <td>
 
-                                        <?php if ($test['status'] === 'draft'): ?>
+                                        <div class="admin-actions">
 
-                                            <div class="admin-actions">
+                                            <?php if (
+                                                in_array($test['status'], ['draft', 'published'], true)
+                                                && (int) $test['attempt_count'] === 0
+                                            ): ?>
 
                                                 <a
                                                     href="/admin/tests/questions?id=<?= (int) $test['id'] ?>"
@@ -199,6 +202,16 @@ $statusLabels = [
                                                 >
                                                     Вопросы
                                                 </a>
+
+                                            <?php elseif (in_array($test['status'], ['draft', 'published'], true) && (int) $test['attempt_count'] > 0): ?>
+
+                                                <span class="admin-action-locked">
+                                                    Вопросы заблокированы: есть попытки
+                                                </span>
+
+                                            <?php endif; ?>
+
+                                            <?php if ($test['status'] === 'draft'): ?>
 
                                                 <form
                                                     action="/admin/tests/publish"
@@ -227,13 +240,37 @@ $statusLabels = [
 
                                                 </form>
 
-                                            </div>
+                                            <?php endif; ?>
 
-                                        <?php else: ?>
+                                            <form
+                                                action="/admin/tests/delete"
+                                                method="POST"
+                                                class="admin-delete-form"
+                                                onsubmit="return confirm('Удалить этот тест? Вместе с ним будут удалены вопросы, ответы пользователей и результаты всех попыток. Это действие нельзя отменить.');"
+                                            >
 
-                                            <span>—</span>
+                                                <input
+                                                    type="hidden"
+                                                    name="_csrf_token"
+                                                    value="<?= $escape($csrfToken) ?>"
+                                                >
 
-                                        <?php endif; ?>
+                                                <input
+                                                    type="hidden"
+                                                    name="test_id"
+                                                    value="<?= (int) $test['id'] ?>"
+                                                >
+
+                                                <button
+                                                    type="submit"
+                                                    class="admin-delete-button"
+                                                >
+                                                    Удалить
+                                                </button>
+
+                                            </form>
+
+                                        </div>
 
                                     </td>
 

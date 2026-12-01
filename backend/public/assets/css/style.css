@@ -1,17 +1,3 @@
-:root {
-    --primary: #b65338;
-    --primary-dark: #963f2b;
-
-    --text: #292d28;
-    --muted: #72756d;
-
-    --background: #f4f1e9;
-    --white: #fffefa;
-
-    --border: #deded5;
-    --surface: #e7e8df;
-}
-
 * {
     margin: 0;
     padding: 0;
@@ -176,7 +162,7 @@ input {
 
 .hero {
     padding: 88px 0 94px;
-    background: #eeeee7;
+    background: var(--surface);
     border-bottom: 1px solid var(--border);
 }
 
@@ -320,7 +306,7 @@ input {
 }
 
 .category-card:hover {
-    border-color: #c5a397;
+    border-color: var(--border-hover);
 }
 
 .category-top {
@@ -541,9 +527,9 @@ input {
 .auth-error {
     margin-top: 20px;
     padding: 12px;
-    border: 1px solid #d9b5aa;
-    background: #f8ece7;
-    color: #963f2b;
+    border: 1px solid var(--danger-border);
+    background: var(--danger-background);
+    color: var(--danger-text);
     font-size: 12px;
     line-height: 1.6;
 }
@@ -648,21 +634,6 @@ input {
    KNOWLY CATALOG — DARK MINIMALIST DESIGN
 ======================================== */
 
-:root {
-    --primary: #7895ad;
-    --primary-dark: #607d96;
-
-    --text: #e6edf3;
-    --muted: #9baab7;
-
-    --background: #111820;
-    --white: #f1f5f8;
-
-    --border: #34424e;
-    --surface: #1a2631;
-}
-
-
 /* GENERAL BACKGROUNDS */
 
 body {
@@ -704,7 +675,7 @@ body {
 .button {
     border-color: var(--primary);
     background: var(--primary);
-    color: #101820;
+    color: var(--button-text);
     border-radius: 3px;
 }
 
@@ -720,7 +691,7 @@ body {
 
 .button-outline:hover {
     background: var(--primary);
-    color: #101820;
+    color: var(--button-text);
 }
 
 
@@ -980,9 +951,9 @@ body {
 }
 
 .auth-error {
-    background: #35272b;
-    border-color: #73464f;
-    color: #e9a7ad;
+    background: var(--danger-background);
+    border-color: var(--danger-border);
+    color: var(--danger-text);
 }
 
 
@@ -1401,7 +1372,7 @@ body {
 
 .admin-publish-button:hover {
     background: var(--primary);
-    color: #101820;
+    color: var(--button-text);
 }
 
 .admin-notice,
@@ -1419,9 +1390,9 @@ body {
 }
 
 .admin-publish-error {
-    color: #e9a7ad;
-    background: #35272b;
-    border-color: #73464f;
+    color: var(--danger-text);
+    background: var(--danger-background);
+    border-color: var(--danger-border);
 }
 
 
@@ -1652,7 +1623,7 @@ body {
 
 .attempt-option:has(input:checked) {
     border-color: var(--primary);
-    background: #202f3d;
+    background: var(--selected-background);
 }
 
 .attempt-option input {
@@ -1966,37 +1937,37 @@ body {
 /* PROFILE CARDS — IMPROVED CONTRAST */
 
 .history-card {
-    background: #1b2935;
-    border: 1px solid #344654;
+    background: var(--profile-card);
+    border: 1px solid var(--border);
 }
 
 .history-card-main h3 {
-    color: #edf2f7;
+    color: var(--text);
 }
 
 .history-date {
-    color: #b4c2cf;
+    color: var(--muted);
 }
 
 .history-score {
-    color: #9fc2e3;
+    color: var(--score-color);
 }
 
 .history-answers {
-    color: #b4c2cf;
+    color: var(--muted);
 }
 
 .profile-empty-state {
-    background: #1b2935;
-    border: 1px solid #344654;
+    background: var(--profile-card);
+    border: 1px solid var(--border);
 }
 
 .profile-empty-state h3 {
-    color: #edf2f7;
+    color: var(--text);
 }
 
 .profile-empty-state p {
-    color: #b4c2cf;
+    color: var(--muted);
 }
 
 /* CENTERED ADMIN FORM */
@@ -2018,7 +1989,7 @@ body {
 }
 
 .profile-link:hover {
-    color: #9fc2e3;
+    color: var(--score-color);
 }
 
 /* ========================================
@@ -2030,39 +2001,39 @@ body {
 :root {
     color-scheme: light;
 
-    --primary: #52799D;
-    --primary-dark: #426887;
+    --primary: #1B2A3D;
+    --primary-dark: #2B3E56;
 
-    --text: #243448;
-    --muted: #66788C;
+    --text: #263342;
+    --muted: #687483;
 
-    --background: #F4F7FB;
-    --white: #FFFFFF;
+    --background: #F7F5EF;
+    --white: #FFFEFA;
 
-    --border: #DCE5EE;
-    --surface: #EAF0F6;
+    --border: #E2DED3;
+    --surface: #F0EEE7;
 
-    --button-text: #FFFFFF;
+    --button-text: #F1E7C9;
 
-    --input-background: #FFFFFF;
-    --input-placeholder: #7D8DA0;
+    --input-background: #FFFEFA;
+    --input-placeholder: #89919A;
 
-    --selected-background: #E6EFF7;
+    --selected-background: #EEECE4;
 
-    --profile-card: #FFFFFF;
-    --score-color: #52799D;
+    --profile-card: #FFFEFA;
+    --score-color: #1B2A3D;
 
     --danger-background: #FCEEEF;
     --danger-border: #E7C1C7;
     --danger-text: #963C4A;
 
-    --border-hover: #AABFD3;
-    --focus-ring: rgba(82, 121, 157, 0.18);
+    --border-hover: #C7BFAE;
+    --focus-ring: rgba(27, 42, 61, 0.18);
 
-    --auth-page-background: #F4F7FB;
-    --auth-card-background: #FFFFFF;
+    --auth-page-background: #F7F5EF;
+    --auth-card-background: #FFFEFA;
 
-    --card-shadow: 0 15px 40px rgba(35, 52, 72, 0.07);
+    --card-shadow: 0 15px 40px rgba(27, 42, 61, 0.07);
 }
 
 
@@ -2071,37 +2042,37 @@ body {
 :root[data-theme="dark"] {
     color-scheme: dark;
 
-    --primary: #87A8C4;
-    --primary-dark: #607D96;
+    --primary: #F1E7C9;
+    --primary-dark: #DCCFAE;
 
-    --text: #E6EDF3;
-    --muted: #9BAAB7;
+    --text: #F0EEE8;
+    --muted: #B6BBC2;
 
-    --background: #111820;
-    --white: #F1F5F8;
+    --background: #101722;
+    --white: #1B2A3D;
 
-    --border: #34424E;
-    --surface: #1A2631;
+    --border: #35465C;
+    --surface: #1B2A3D;
 
-    --button-text: #101820;
+    --button-text: #1B2A3D;
 
-    --input-background: #111C26;
-    --input-placeholder: #8495A4;
+    --input-background: #142033;
+    --input-placeholder: #AAB3BD;
 
-    --selected-background: #202F3D;
+    --selected-background: #27384E;
 
-    --profile-card: #1B2935;
-    --score-color: #9FC2E3;
+    --profile-card: #21334A;
+    --score-color: #F1E7C9;
 
-    --danger-background: #352329;
+    --danger-background: #35272B;
     --danger-border: #73464F;
     --danger-text: #E9A7AD;
 
-    --border-hover: #607D96;
-    --focus-ring: rgba(142, 175, 202, 0.15);
+    --border-hover: #586A80;
+    --focus-ring: rgba(241, 231, 201, 0.18);
 
-    --auth-page-background: #101820;
-    --auth-card-background: #1B2935;
+    --auth-page-background: #101722;
+    --auth-card-background: #1B2A3D;
 
     --card-shadow: none;
 }
@@ -2251,4 +2222,111 @@ body {
 .logout-form .button.button-outline:focus-visible {
     outline: 3px solid var(--focus-ring);
     outline-offset: 3px;
+}
+
+
+/* TEST NAVIGATION BUTTONS */
+
+.attempt-navigation .button-outline,
+.attempt-navigation .button-outline:hover,
+.attempt-navigation .button-outline:active {
+    background: var(--primary);
+    color: var(--button-text);
+    border-color: var(--primary);
+}
+
+.attempt-navigation .button-outline:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 3px;
+}
+/* Knowly: styles for question type selector and text answers */
+.admin-form select {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--input-background);
+    color: var(--text);
+    font: inherit;
+}
+
+.attempt-text-answer-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 24px 0;
+}
+
+.attempt-text-answer-group label {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.attempt-text-answer {
+    width: 100%;
+    min-height: 120px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--input-background);
+    color: var(--text);
+    font: inherit;
+    line-height: 1.5;
+    resize: vertical;
+}
+
+.attempt-text-answer:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+    border-color: var(--primary);
+}
+/* Knowly: final fixes for question forms and test deletion */
+.admin-form-group[hidden],
+#choice-options[hidden] {
+    display: none !important;
+}
+
+.admin-delete-form {
+    margin: 0;
+}
+
+.admin-delete-button {
+    padding: 7px 12px;
+    border: 1px solid var(--danger-border);
+    border-radius: 3px;
+    background: var(--danger-background);
+    color: var(--danger-text);
+    font: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.admin-delete-button:hover {
+    border-color: var(--danger-text);
+    background: var(--danger-text);
+    color: var(--white);
+}
+
+.admin-delete-button:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 3px;
+}
+/* KNOWLY: admin question edit status */
+.admin-action-locked {
+    max-width: 180px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+/* ADMIN: одинаковый стиль кнопок создания теста */
+.admin-form-actions button[type="submit"],
+.admin-form-actions button[type="submit"]:hover,
+.admin-form-actions button[type="submit"]:focus,
+.admin-form-actions button[type="submit"]:active {
+    background: var(--primary);
+    color: var(--button-text);
+    border-color: var(--primary);
 }

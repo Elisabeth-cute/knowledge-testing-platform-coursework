@@ -35,14 +35,29 @@ $router->get(
     [AdminController::class, 'showQuestions']
     );
 
+$router->get(
+    '/admin/tests/questions/edit',
+    [AdminController::class, 'showEditQuestion']
+    );
+
 $router->post(
     '/admin/tests/questions',
     [AdminController::class, 'storeQuestion']
     );
 
 $router->post(
+    '/admin/tests/questions/update',
+    [AdminController::class, 'updateQuestion']
+    );
+
+$router->post(
     '/admin/tests/publish',
     [AdminController::class, 'publishTest']
+    );
+
+$router->post(
+    '/admin/tests/delete',
+    [AdminController::class, 'deleteTest']
     );
 
 $router->get(

@@ -76,7 +76,12 @@ class Test
                 SELECT COUNT(*)
                 FROM questions q
                 WHERE q.test_id = t.id
-            ) AS question_count
+            ) AS question_count,
+            (
+                SELECT COUNT(*)
+                FROM test_attempts ta
+                WHERE ta.test_id = t.id
+            ) AS attempt_count
         FROM tests t
         INNER JOIN categories c
             ON c.id = t.category_id
@@ -155,6 +160,46 @@ class Test
     }
 
 
+    /**
+     * Вопросы можно менять в черновике или в опубликованном тесте,
+     * пока ни один пользователь ещё не начал его проходить.
+     */
+    public static function canEditQuestions(int $testId): bool
+    {
+        $pdo = Database::getConnection();
+
+        $statement = $pdo->prepare(
+            'SELECT
+                t.status,
+                (
+                    SELECT COUNT(*)
+                    FROM test_attempts ta
+                    WHERE ta.test_id = t.id
+                ) AS attempt_count
+             FROM tests t
+             WHERE t.id = :id'
+        );
+
+        $statement->execute([
+            'id' => $testId,
+        ]);
+
+        $test = $statement->fetch();
+
+        if ($test === false) {
+            return false;
+        }
+
+        $editableStatus = in_array(
+            $test['status'],
+            ['draft', 'published'],
+            true
+        );
+
+        return $editableStatus && (int) $test['attempt_count'] === 0;
+    }
+
+
     public static function publish(int $testId): string
     {
         $pdo = Database::getConnection();
@@ -187,30 +232,51 @@ class Test
 
             $validationStatement = $pdo->prepare(
                 'SELECT
-                COUNT(*) AS question_count,
-                COALESCE(
-                    SUM(
-                        CASE
-                            WHEN COALESCE(option_stats.option_count, 0) < 2
-                                OR COALESCE(option_stats.correct_count, 0) <> 1
-                            THEN 1
-                            ELSE 0
-                        END
-                    ),
-                    0
-                ) AS invalid_question_count
-             FROM questions q
-             LEFT JOIN (
-                SELECT
-                    question_id,
-                    COUNT(*) AS option_count,
-                    SUM(is_correct) AS correct_count
-                FROM answer_options
-                GROUP BY question_id
-             ) option_stats
-                ON option_stats.question_id = q.id
-             WHERE q.test_id = :test_id'
-                );
+                    COUNT(*) AS question_count,
+                    COALESCE(
+                        SUM(
+                            CASE
+                                WHEN q.question_type = "single_choice"
+                                    AND (
+                                        COALESCE(option_stats.option_count, 0) < 2
+                                        OR COALESCE(option_stats.option_count, 0) > 4
+                                        OR COALESCE(option_stats.correct_count, 0) <> 1
+                                    )
+                                THEN 1
+
+                                WHEN q.question_type = "multiple_choice"
+                                    AND (
+                                        COALESCE(option_stats.option_count, 0) < 2
+                                        OR COALESCE(option_stats.option_count, 0) > 4
+                                        OR COALESCE(option_stats.correct_count, 0) < 2
+                                    )
+                                THEN 1
+
+                                WHEN q.question_type = "text"
+                                    AND (
+                                        COALESCE(option_stats.option_count, 0) <> 0
+                                        OR q.correct_answer_text IS NULL
+                                        OR TRIM(q.correct_answer_text) = ""
+                                    )
+                                THEN 1
+
+                                ELSE 0
+                            END
+                        ),
+                        0
+                    ) AS invalid_question_count
+                FROM questions q
+                LEFT JOIN (
+                    SELECT
+                        question_id,
+                        COUNT(*) AS option_count,
+                        SUM(is_correct) AS correct_count
+                    FROM answer_options
+                    GROUP BY question_id
+                ) option_stats
+                    ON option_stats.question_id = q.id
+                WHERE q.test_id = :test_id'
+            );
 
             $validationStatement->execute([
                 'test_id' => $testId,
@@ -241,6 +307,71 @@ class Test
             $pdo->commit();
 
             return 'published';
+
+        } catch (\Throwable $exception) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+
+            throw $exception;
+        }
+    }
+
+
+    public static function delete(int $id): bool
+    {
+        $pdo = Database::getConnection();
+
+        $pdo->beginTransaction();
+
+        try {
+            $findStatement = $pdo->prepare(
+                'SELECT id
+                 FROM tests
+                 WHERE id = :id
+                 FOR UPDATE'
+            );
+
+            $findStatement->execute([
+                'id' => $id,
+            ]);
+
+            if ($findStatement->fetch() === false) {
+                $pdo->rollBack();
+                return false;
+            }
+
+            // Attempts must be removed before questions because user_answers
+            // reference questions with ON DELETE RESTRICT.
+            // Deleting attempts cascades to user_answers and user_answer_options.
+            $attemptStatement = $pdo->prepare(
+                'DELETE FROM test_attempts WHERE test_id = :test_id'
+            );
+
+            $attemptStatement->execute([
+                'test_id' => $id,
+            ]);
+
+            // answer_options are removed automatically through the question FK.
+            $questionStatement = $pdo->prepare(
+                'DELETE FROM questions WHERE test_id = :test_id'
+            );
+
+            $questionStatement->execute([
+                'test_id' => $id,
+            ]);
+
+            $testStatement = $pdo->prepare(
+                'DELETE FROM tests WHERE id = :id'
+            );
+
+            $testStatement->execute([
+                'id' => $id,
+            ]);
+
+            $pdo->commit();
+
+            return true;
 
         } catch (\Throwable $exception) {
             if ($pdo->inTransaction()) {
