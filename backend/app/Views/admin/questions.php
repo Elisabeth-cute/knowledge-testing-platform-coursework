@@ -17,6 +17,7 @@ $correctOptions = array_map(
     $old['correct_options'] ?? ['0']
 );
 $correctAnswerText = $old['correct_answer_text'] ?? '';
+$imagePath = $old['image_path'] ?? null;
 
 $typeLabels = [
     'single_choice' => 'Один правильный ответ',
@@ -114,6 +115,7 @@ $typeLabels = [
                 action="<?= $escape($formAction) ?>"
                 method="POST"
                 class="admin-form"
+                enctype="multipart/form-data"
             >
 
                 <input
@@ -266,6 +268,31 @@ $typeLabels = [
                 </div>
 
 
+
+
+                <div class="admin-form-group question-image-group">
+                    <label for="question_image">Изображение к вопросу (необязательно)</label>
+                    <input
+                        type="file"
+                        id="question_image"
+                        name="question_image"
+                        accept="image/jpeg,image/png,image/webp"
+                    >
+                    <span class="question-form-description">
+                        JPG, PNG или WebP. Максимальный размер — 2 МБ.
+                    </span>
+
+                    <?php if (!empty($imagePath)): ?>
+                        <div class="question-image-preview">
+                            <img src="<?= $escape($imagePath) ?>" alt="Изображение вопроса">
+                            <label class="question-image-remove">
+                                <input type="checkbox" name="remove_question_image" value="1">
+                                Удалить текущее изображение
+                            </label>
+                        </div>
+                    <?php endif; ?>
+                </div>
+
                 <div class="question-form-actions">
 
                     <button type="submit" class="button">
@@ -339,6 +366,15 @@ $typeLabels = [
                                     ?? 'Неизвестный тип вопроса'
                                 ) ?>
                             </p>
+
+                            <?php if (!empty($question['image_path'])): ?>
+                                <div class="question-image-preview question-image-list-preview">
+                                    <img
+                                        src="<?= $escape($question['image_path']) ?>"
+                                        alt="Изображение вопроса <?= $index + 1 ?>"
+                                    >
+                                </div>
+                            <?php endif; ?>
 
                             <?php if ($question['question_type'] === 'text'): ?>
 

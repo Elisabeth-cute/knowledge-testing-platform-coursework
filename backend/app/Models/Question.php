@@ -24,6 +24,7 @@ class Question
                 q.question_text,
                 q.question_type,
                 q.correct_answer_text,
+                q.image_path,
                 q.position,
                 ao.id AS option_id,
                 ao.option_text,
@@ -53,6 +54,7 @@ class Question
                     'question_text' => $row['question_text'],
                     'question_type' => $row['question_type'],
                     'correct_answer_text' => $row['correct_answer_text'],
+                    'image_path' => $row['image_path'],
                     'position' => (int) $row['position'],
                     'options' => [],
                 ];
@@ -86,6 +88,7 @@ class Question
                 question_text,
                 question_type,
                 correct_answer_text,
+                image_path,
                 position
              FROM questions
              WHERE id = :id'
@@ -142,7 +145,8 @@ class Question
         string $questionType,
         array $options = [],
         array $correctOptionIndexes = [],
-        ?string $correctAnswerText = null
+        ?string $correctAnswerText = null,
+        ?string $imagePath = null
     ): int {
         $allowedTypes = [
             'single_choice',
@@ -236,6 +240,7 @@ class Question
                     question_text,
                     question_type,
                     correct_answer_text,
+                    image_path,
                     position
                 )
                 VALUES (
@@ -243,6 +248,7 @@ class Question
                     :question_text,
                     :question_type,
                     :correct_answer_text,
+                    :image_path,
                     :position
                 )'
             );
@@ -252,6 +258,7 @@ class Question
                 'question_text' => $questionText,
                 'question_type' => $questionType,
                 'correct_answer_text' => $correctAnswerText,
+                'image_path' => $imagePath,
                 'position' => $questionPosition,
             ]);
 
@@ -311,7 +318,8 @@ class Question
         string $questionType,
         array $options = [],
         array $correctOptionIndexes = [],
-        ?string $correctAnswerText = null
+        ?string $correctAnswerText = null,
+        ?string $imagePath = null
     ): void {
         $allowedTypes = [
             'single_choice',
@@ -422,7 +430,8 @@ class Question
                 'UPDATE questions
                  SET question_text = :question_text,
                      question_type = :question_type,
-                     correct_answer_text = :correct_answer_text
+                     correct_answer_text = :correct_answer_text,
+                     image_path = :image_path
                  WHERE id = :question_id
                     AND test_id = :test_id'
             );
@@ -431,6 +440,7 @@ class Question
                 'question_text' => $questionText,
                 'question_type' => $questionType,
                 'correct_answer_text' => $correctAnswerText,
+                'image_path' => $imagePath,
                 'question_id' => $questionId,
                 'test_id' => $testId,
             ]);
@@ -561,6 +571,7 @@ class Question
                 q.id,
                 q.question_text,
                 q.question_type,
+                q.image_path,
                 q.position,
                 ao.id AS option_id,
                 ao.option_text,
@@ -588,6 +599,7 @@ class Question
                     'id' => $questionId,
                     'question_text' => $row['question_text'],
                     'question_type' => $row['question_type'],
+                    'image_path' => $row['image_path'],
                     'position' => (int) $row['position'],
                     'options' => [],
                 ];

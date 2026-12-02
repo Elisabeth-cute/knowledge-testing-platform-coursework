@@ -98,6 +98,7 @@ class AdminController
             'options' => ['', '', '', ''],
             'correct_options' => ['0'],
             'correct_answer_text' => '',
+            'image_path' => null,
         ];
 
         $this->renderQuestionEditor($test, $old, null, 200, null);
@@ -161,6 +162,7 @@ class AdminController
             'options' => $options,
             'correct_options' => $correctOptions,
             'correct_answer_text' => $question['correct_answer_text'] ?? '',
+            'image_path' => $question['image_path'] ?? null,
         ];
 
         $this->renderQuestionEditor(
@@ -204,6 +206,7 @@ class AdminController
         }
 
         $questionId = null;
+        $existingQuestion = null;
 
         if ($isUpdate) {
             $questionId = filter_var(
@@ -244,6 +247,10 @@ class AdminController
                 return;
             }
         }
+
+        $existingImagePath = $existingQuestion['image_path'] ?? null;
+        $removeImage = ($_POST['remove_question_image'] ?? '') === '1';
+        $imagePath = $removeImage ? null : $existingImagePath;
 
         $token = is_string($_POST['_csrf_token'] ?? null)
             ? $_POST['_csrf_token']
@@ -295,6 +302,7 @@ class AdminController
             'options' => $oldOptions,
             'correct_options' => $correctOptionValues,
             'correct_answer_text' => $correctAnswerText,
+            'image_path' => $imagePath,
         ];
 
         $error = null;
@@ -387,7 +395,29 @@ class AdminController
             }
         }
 
+        $newImagePath = null;
+
+        if (
+            $error === null
+            && isset($_FILES['question_image'])
+            && is_array($_FILES['question_image'])
+            && (int) ($_FILES['question_image']['error'] ?? UPLOAD_ERR_NO_FILE)
+                !== UPLOAD_ERR_NO_FILE
+        ) {
+            try {
+                $newImagePath = $this->storeQuestionImage($_FILES['question_image']);
+                $imagePath = $newImagePath;
+                $old['image_path'] = $imagePath;
+            } catch (\InvalidArgumentException $exception) {
+                $error = $exception->getMessage();
+            } catch (\Throwable $exception) {
+                error_log($exception->getMessage());
+                $error = 'Не удалось загрузить изображение. Попробуйте ещё раз.';
+            }
+        }
+
         if ($error !== null) {
+            $old['image_path'] = $existingImagePath;
             $this->renderQuestionEditor(
                 $test,
                 $old,
@@ -407,7 +437,8 @@ class AdminController
                     $questionType,
                     $options,
                     $correctOptionIndexes,
-                    $questionType === 'text' ? $correctAnswerText : null
+                    $questionType === 'text' ? $correctAnswerText : null,
+                    $imagePath
                 );
             } else {
                 Question::create(
@@ -416,11 +447,17 @@ class AdminController
                     $questionType,
                     $options,
                     $correctOptionIndexes,
-                    $questionType === 'text' ? $correctAnswerText : null
+                    $questionType === 'text' ? $correctAnswerText : null,
+                    $imagePath
                 );
             }
         } catch (\Throwable $exception) {
+            if ($newImagePath !== null) {
+                $this->deleteQuestionImage($newImagePath);
+            }
+
             error_log($exception->getMessage());
+            $old['image_path'] = $existingImagePath;
 
             $this->renderQuestionEditor(
                 $test,
@@ -432,6 +469,10 @@ class AdminController
             return;
         }
 
+        if ($existingImagePath !== null && $existingImagePath !== $imagePath) {
+            $this->deleteQuestionImage($existingImagePath);
+        }
+
         $savedParameter = $isUpdate ? 'updated=1' : 'saved=1';
 
         header(
@@ -441,6 +482,113 @@ class AdminController
             . $savedParameter
         );
         exit;
+    }
+
+
+    private function storeQuestionImage(array $file): string
+    {
+        $uploadError = (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE);
+
+        if ($uploadError !== UPLOAD_ERR_OK) {
+            if ($uploadError === UPLOAD_ERR_INI_SIZE || $uploadError === UPLOAD_ERR_FORM_SIZE) {
+                throw new \InvalidArgumentException(
+                    'Изображение слишком большое. Максимальный размер — 2 МБ.'
+                );
+            }
+
+            throw new \InvalidArgumentException(
+                'Не удалось получить загруженное изображение.'
+            );
+        }
+
+        $temporaryPath = $file['tmp_name'] ?? '';
+        $fileSize = (int) ($file['size'] ?? 0);
+
+        if (
+            !is_string($temporaryPath)
+            || $temporaryPath === ''
+            || !is_uploaded_file($temporaryPath)
+        ) {
+            throw new \InvalidArgumentException('Некорректный загруженный файл.');
+        }
+
+        if ($fileSize <= 0 || $fileSize > 2 * 1024 * 1024) {
+            throw new \InvalidArgumentException(
+                'Изображение должно быть не больше 2 МБ.'
+            );
+        }
+
+        if (!class_exists(\finfo::class)) {
+            throw new \RuntimeException('Для проверки изображений требуется расширение PHP fileinfo.');
+        }
+
+        $fileInfo = new \finfo(FILEINFO_MIME_TYPE);
+        $mimeType = $fileInfo->file($temporaryPath);
+
+        $allowedTypes = [
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/webp' => 'webp',
+        ];
+
+        if (!is_string($mimeType) || !isset($allowedTypes[$mimeType])) {
+            throw new \InvalidArgumentException(
+                'Поддерживаются только изображения JPG, PNG и WebP.'
+            );
+        }
+
+        $imageInfo = getimagesize($temporaryPath);
+
+        if (
+            $imageInfo === false
+            || (int) $imageInfo[0] <= 0
+            || (int) $imageInfo[1] <= 0
+            || (int) $imageInfo[0] > 6000
+            || (int) $imageInfo[1] > 6000
+        ) {
+            throw new \InvalidArgumentException(
+                'Файл не является корректным изображением или имеет слишком большие размеры.'
+            );
+        }
+
+        $uploadDirectory = dirname(__DIR__, 2) . '/public/uploads/questions';
+
+        if (
+            !is_dir($uploadDirectory)
+            && !mkdir($uploadDirectory, 0755, true)
+            && !is_dir($uploadDirectory)
+        ) {
+            throw new \RuntimeException('Не удалось создать каталог изображений.');
+        }
+
+        $fileName = bin2hex(random_bytes(16)) . '.' . $allowedTypes[$mimeType];
+        $destinationPath = $uploadDirectory . '/' . $fileName;
+
+        if (!move_uploaded_file($temporaryPath, $destinationPath)) {
+            throw new \RuntimeException('Не удалось сохранить изображение на сервере.');
+        }
+
+        return '/uploads/questions/' . $fileName;
+    }
+
+
+    private function deleteQuestionImage(?string $imagePath): void
+    {
+        if (
+            $imagePath === null
+            || !str_starts_with($imagePath, '/uploads/questions/')
+        ) {
+            return;
+        }
+
+        $fileName = basename($imagePath);
+        $filePath = dirname(__DIR__, 2)
+            . '/public/uploads/questions/'
+            . $fileName;
+
+        if (is_file($filePath)) {
+            @unlink($filePath);
+        }
     }
 
 

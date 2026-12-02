@@ -133,6 +133,15 @@ $isLastQuestion = $questionIndex === $totalQuestions - 1;
                     <?= $escape($currentQuestion['question_text']) ?>
                 </h2>
 
+                <?php if (!empty($currentQuestion['image_path'])): ?>
+                    <div class="attempt-question-image">
+                        <img
+                            src="<?= $escape($currentQuestion['image_path']) ?>"
+                            alt="Иллюстрация к вопросу"
+                        >
+                    </div>
+                <?php endif; ?>
+
 
                 <form
                     action="/test/answer"
